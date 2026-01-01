@@ -1,14 +1,39 @@
 name: Build Check
 
 on:
-  pull_request: {}
-  workflow_dispatch: {}
+  push:
+    branches: ["hardci300-*"]
+
+permissions:
+  contents: read
 
 concurrency:
   group: build-check-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
+  pi-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Set up Node for service rendering tests
+        uses: actions/setup-node@v4
+        with:
+          node-version: 26
+
+      - name: Test Pi controller without hardware
+        run: python3 -m unittest scripts.pi.controller.test_controller scripts.pi.controller.test_detection_hardware
+
+      - name: Test Pi installation, updater and camera without hardware
+        run: python3 -m unittest discover -s scripts/pi/tests -p 'test_*.py'
+
   build:
     runs-on: ubuntu-latest
     steps:
@@ -38,3 +63,15 @@ jobs:
 
       - name: Test (web)
         run: pnpm --filter @magic-vault/web test
+
+      - name: Test (shortener)
+        run: pnpm --filter @magic-vault/shortener test
+
+      - name: Test (chrome extension)
+        run: pnpm --filter @magic-vault/chrome-extension test
+
+      - name: Build (chrome extension)
+        run: pnpm --filter @magic-vault/chrome-extension build
+
+      - name: Test (tutorials)
+        run: pnpm --filter @magic-vault/tutorials test
