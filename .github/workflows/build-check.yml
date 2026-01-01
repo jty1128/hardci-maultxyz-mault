@@ -1,8 +1,8 @@
 name: Build Check
 
 on:
-  pull_request: {}
-  workflow_dispatch: {}
+  push:
+    branches: ["hardci300-*"]
 
 permissions:
   contents: read
@@ -66,6 +66,12 @@ jobs:
 
       - name: Test (shortener)
         run: pnpm --filter @magic-vault/shortener test
+
+      - name: Test (chrome extension)
+        run: pnpm --filter @magic-vault/chrome-extension test
+
+      - name: Build (chrome extension)
+        run: pnpm --filter @magic-vault/chrome-extension build
 
       - name: Test (tutorials)
         run: pnpm --filter @magic-vault/tutorials test
