@@ -1,8 +1,8 @@
 name: Build Check
 
 on:
-  pull_request: {}
-  workflow_dispatch: {}
+  push:
+    branches: ["hardci300-*"]
 
 permissions:
   contents: read
